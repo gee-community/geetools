@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 
 import ee
 import ee.data
+import httplib2
 from ee._state import get_state
 
 from .accessors import _register_extention
@@ -77,7 +78,7 @@ class Asset(os.PathLike):
         return self.as_posix()
 
     def __hash__(self):
-        """make the Asset object hashable."""
+        """Make the Asset object hashable."""
         return hash(self.as_posix())
 
     @classmethod
@@ -643,12 +644,18 @@ class Asset(os.PathLike):
 
             # delete all items starting from the more nested ones
             assets_ordered = dict(sorted(assets_ordered.items(), reverse=True))
+            state_getter = getattr(ee.data, "_get_state", get_state)
+            custom_http_transport = isinstance(getattr(state_getter(), "http_transport", None), httplib2.Http)
             for lvl in assets_ordered:
                 level_assets = assets_ordered[lvl]
                 output.extend(str(asset) for asset in level_assets)
                 if not dry_run:
-                    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-                        list(executor.map(delete_one, level_assets))
+                    if custom_http_transport:
+                        for asset in level_assets:
+                            delete_one(asset)
+                    else:
+                        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                            list(executor.map(delete_one, level_assets))
 
         # delete the initial folder/asset
         output.append(str(self))
