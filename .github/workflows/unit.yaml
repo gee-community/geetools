@@ -31,7 +31,7 @@ jobs:
       - name: Install nox
         run: pip install nox
       - name: run mypy checks
-        run: nox -s mypy
+        run: cd python && nox -s mypy
 
   docs:
     needs: [lint]
@@ -45,7 +45,7 @@ jobs:
       - name: Install nox
         run: pip install nox
       - name: build static docs
-        run: nox -s docs
+        run: cd python && nox -s docs
 
   build:
     needs: [lint, mypy]
@@ -69,11 +69,11 @@ jobs:
       - name: Install nox
         run: pip install nox
       - name: test with pytest
-        run: nox -s ci-test
+        run: cd python && nox -s ci-test
       - name: assess dead fixtures
         if: ${{ matrix.python-version == '3.13' }}
         shell: bash
-        run: nox -s dead-fixtures
+        run: cd python && nox -s dead-fixtures
       - uses: actions/upload-artifact@v7
         if: ${{ matrix.python-version == '3.13' }}
         with:
