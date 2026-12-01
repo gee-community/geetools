@@ -15,9 +15,18 @@ package remains a separate implementation.
 
 ## Installation
 
-This is a private proof of concept and is not published to npm. It requires
-Node.js 22 or newer and the `@google/earthengine` client. The host application
-is responsible for authenticating and initializing its Earth Engine client.
+This proof of concept requires Node.js 22 or newer and the
+`@google/earthengine` client. To build it from this directory:
+
+```sh
+npm ci
+npm run build
+npm run typecheck
+```
+
+The TypeScript source compiles to CommonJS JavaScript and type declarations in
+`dist/`. `npm pack` builds the package automatically. The host application is
+responsible for authenticating and initializing its Earth Engine client.
 
 ## Why use it?
 
@@ -27,7 +36,7 @@ computation server-side. For example, `capitalize()` returns a deferred
 
 ```javascript
 const ee = require("@google/earthengine");
-const { install } = require("./src/index.cjs");
+const { install } = require(".");
 
 install(ee);
 
@@ -66,7 +75,10 @@ registers one namespace per constructor, sufficient for `geetools`.
 
 The installer accepts the host's client rather than importing a second one.
 Earth Engine is a peer dependency, with an exact development version in the
-lockfile. This package is private and is not published to npm. The current client
+lockfile. The published declarations use `@types/google__earthengine`, with
+module augmentation for the string methods and accessor used here. Importing
+the package loads those types; calling `install(ee)` is still required to
+register the accessor at runtime. The current client
 has transitive npm audit advisories through `googleapis` and `uuid`; replacing
 those major dependencies or downgrading Earth Engine is outside this proof of concept.
 
@@ -74,16 +86,6 @@ those major dependencies or downgrading Earth Engine is outside this proof of co
 or after initialization and survives `ee.reset()`. Future accessors for generated
 classes such as `ee.Reducer` must be installed after initialization and reinstalled
 if reset replaces their constructors.
-
-For a broader port, keep three layers separate:
-
-- EE computation helpers return deferred EE objects, with shared behavioral
-  specifications and fixtures across Python and JavaScript.
-- Asset services wrap JavaScript `ee.data` operations asynchronously, with
-  pagination and explicit error handling. Python's synchronous path semantics
-  cannot be translated literally.
-- Chart-data helpers prepare tables or series; the host chooses a renderer.
-  Python matplotlib rendering is not part of the JavaScript implementation.
 
 No Python subprocess, new Earth Engine server algorithm, Code Editor runtime,
 VS Code API or chart UI is required by this package.

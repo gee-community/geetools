@@ -1,6 +1,10 @@
-const registrations = new WeakMap();
+const registrations = new WeakMap<object, { name: string; Accessor: object }>();
 
-function registerClassAccessor(klass, name, Accessor) {
+export function registerClassAccessor<Receiver extends object, AccessorType>(
+  klass: { prototype: Receiver },
+  name: string,
+  Accessor: new (obj?: Receiver) => AccessorType
+): void {
   const previous = registrations.get(klass);
   if (previous?.name === name && previous.Accessor === Accessor) {
     return;
@@ -23,11 +27,9 @@ function registerClassAccessor(klass, name, Accessor) {
     },
   });
   Object.defineProperty(klass.prototype, name, {
-    get() {
+    get(this: Receiver) {
       return new Accessor(this);
     },
   });
   registrations.set(klass, { name, Accessor });
 }
-
-module.exports = { registerClassAccessor };
