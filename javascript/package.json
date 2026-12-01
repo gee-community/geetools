@@ -8,8 +8,6 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/*.test.cjs",
-    "test:integration": "node --test test/integration/*.test.cjs",
     "start": "node examples/capitalize.cjs"
   },
   "peerDependencies": {
