@@ -7,9 +7,6 @@
   "engines": {
     "node": ">=22"
   },
-  "scripts": {
-    "start": "node examples/capitalize.cjs"
-  },
   "peerDependencies": {
     "@google/earthengine": "^1.7.53"
   },

@@ -1,74 +1,49 @@
-# JavaScript Accessor Proof of Concept
+# geetools for JavaScript
 
-This private Node.js package extends the official `@google/earthengine` npm
-client without forking it or using the Earth Engine Code Editor. The Python
-package remains unchanged.
+## Google Earth Engine tools
 
-## Accessor API
+[Google Earth Engine](https://earthengine.google.com/) is a cloud-based service
+for processing geospatial vector and raster data. Its [JavaScript and Python
+APIs](https://developers.google.com/earth-engine/guides) provide methods for
+working with Earth Engine objects.
+
+The geetools JavaScript implementation extends the official
+`@google/earthengine` client with receiver-bound helpers under the `geetools`
+namespace. It works with the host application's Earth Engine client and does
+not fork that client or depend on the Earth Engine Code Editor. The Python
+package remains a separate implementation.
+
+## Installation
+
+This is a private proof of concept and is not published to npm. It requires
+Node.js 22 or newer and the `@google/earthengine` client. The host application
+is responsible for authenticating and initializing its Earth Engine client.
+
+## Why use it?
+
+The helpers provide chainable operations on Earth Engine objects while keeping
+computation server-side. For example, `capitalize()` returns a deferred
+`ee.String`; it does not fetch a value from the server:
 
 ```javascript
 const ee = require("@google/earthengine");
 const { install } = require("./src/index.cjs");
 
 install(ee);
-// Authenticate and initialize ee in the host application before constructing objects.
-const result = ee.String("hello world").geetools.capitalize();
+
+const result = ee.String("hELLO WORLD").geetools.capitalize();
 result.evaluate((value, error) => {
   if (error) throw new Error(String(error));
   console.log(value); // Hello world
 });
 ```
 
-`capitalize()` uppercases the first character and lowercases the remainder:
-`hELLO WORLD` becomes `Hello world`. Empty strings remain empty. This is not
-title case or uppercase-all. Casing follows Earth Engine string operations;
-exact Unicode parity with Python's `str.capitalize()` is not guaranteed.
-
-The result is a deferred `ee.String`, not a native JavaScript string or Promise.
-The helper only composes `slice`, `toUpperCase`, `toLowerCase`, and `cat`; it
-never calls `getInfo()` or `evaluate()`, and it works on computed receivers and
-inside EE mapped computations. Calling `ee.String.geetools.capitalize()` without
-an associated instance raises a `TypeError`.
-
-## Run
-
-Requires Node.js 22 or newer. From this directory:
-
-```sh
-npm ci
-npm test
-```
-
-Offline tests cover receiver binding, capitalization with test doubles,
-registration and collision handling. A separate offline test uses the real npm
-client with a mocked algorithm registry to check deferred expression construction,
-serialization, chaining and reset behavior. It does not evaluate on Google's servers.
-
-To run the real example, set `EARTHENGINE_PROJECT`, matching the Python tests.
-`EE_PROJECT` remains an alias; `EARTHENGINE_PROJECT` takes precedence. By default,
-the helper reads the login saved by `earthengine authenticate` or Python's
-`ee.Authenticate()` in `~/.config/earthengine/credentials`. It refreshes access
-tokens in Node without changing that file. If Google rejects the saved login,
-run `earthengine authenticate` again before retrying.
-
-Alternatively, set `GOOGLE_APPLICATION_CREDENTIALS` to a service-account JSON
-file or an OAuth credential file with `client_id`, `client_secret`, and
-`refresh_token`. The account must have Earth Engine and project access. The
-example does not automatically discover ADC or VS Code credentials.
-Keep credential files outside version control; `.credentials/` is ignored locally.
-Existing applications can instead keep their own authentication flow and pass
-their already-configured `ee` object to `install`.
-
-```sh
-export EARTHENGINE_PROJECT='your-earth-engine-project'
-npm start
-npm run test:integration
-```
-
-The example prints `Hello world` after server evaluation. Missing configuration,
-authentication failure or evaluation failure produces a nonzero exit status;
-there is no local fallback. Live tests evaluate tiny strings and lists, including
-receiver isolation and `ee.List.map`. They do not mutate assets or start exports.
+`capitalize()` uppercases the first character and lowercases the remainder.
+Empty strings remain empty. This is not title case or uppercase-all. Casing
+follows Earth Engine string operations; exact Unicode parity with Python's
+`str.capitalize()` is not guaranteed. The helper also works with computed
+receivers and inside Earth Engine mapped computations. Authentication,
+initialization, and evaluation remain under the host application's control.
 
 ## Architecture
 
