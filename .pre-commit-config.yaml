@@ -25,6 +25,7 @@ repos:
     hooks:
       - id: ruff
         stages: [pre-commit]
+        args: [--fix]
 
   # waiting for https://github.com/gee-community/geetools/issues/337
   # so notebooks can again be executed from the documentation
