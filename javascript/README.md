@@ -21,12 +21,25 @@ This proof of concept requires Node.js 22 or newer and the
 ```sh
 npm ci
 npm run build
+npm run lint
 npm run typecheck
 ```
 
 The TypeScript source compiles to CommonJS JavaScript and type declarations in
 `dist/`. `npm pack` builds the package automatically. The host application is
 responsible for authenticating and initializing its Earth Engine client.
+
+## Development checks
+
+ESLint checks TypeScript conventions and JSDoc on classes, functions, and public
+methods. Documentation must describe parameters and return values where
+applicable, match parameter names, and use consistently ordered tags. TypeScript
+annotations carry parameter and return types; do not repeat them in JSDoc.
+
+Pre-commit runs both `npm run lint` and `npm run typecheck` when relevant files
+change. Run `npm ci` in this directory before using those hooks. Prettier handles
+formatting separately. The lint tooling requires Node.js 22.13 or newer on the
+22.x release line, or a supported newer LTS release.
 
 ## Why use it?
 

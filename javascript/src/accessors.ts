@@ -1,5 +1,14 @@
 const registrations = new WeakMap<object, { name: string; Accessor: object }>();
 
+/**
+ * Register a receiver-bound accessor on a constructor and its prototype.
+ *
+ * @param klass - Constructor whose instances receive the accessor.
+ * @param klass.prototype - Prototype on which instance access is registered.
+ * @param name - Property name used for the accessor namespace.
+ * @param Accessor - Accessor constructor accepting an optional receiver.
+ * @throws {TypeError} If the namespace exists or a target is not extensible.
+ */
 export function registerClassAccessor<Receiver extends object, AccessorType>(
   klass: { prototype: Receiver },
   name: string,

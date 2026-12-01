@@ -4,6 +4,13 @@ import { StringAccessor } from "./ee-string.js";
 
 export { StringAccessor } from "./ee-string.js";
 
+/**
+ * Install geetools accessors on the host application's Earth Engine client.
+ *
+ * @param client - Earth Engine client to extend in place.
+ * @returns The same client with accessors registered.
+ * @throws {TypeError} If the client is invalid or registration conflicts.
+ */
 export function install<Client extends ee.EarthEngineSdk>(
   client: Client
 ): Client {

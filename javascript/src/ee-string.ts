@@ -9,9 +9,23 @@ declare module "@google/earthengine" {
   }
 }
 
+/**
+ * Chainable server-side helpers bound to an Earth Engine string.
+ */
 export class StringAccessor {
+  /**
+   * Bind an accessor to a string, or leave it unbound for class-level access.
+   *
+   * @param obj - String receiver, if accessed through an instance.
+   */
   constructor(private readonly obj?: ee.EeString) {}
 
+  /**
+   * Uppercase the first character and lowercase the remainder.
+   *
+   * @returns A deferred Earth Engine string containing the capitalized value.
+   * @throws {TypeError} If no string receiver is bound.
+   */
   capitalize(): ee.EeString {
     if (!this.obj) {
       throw new TypeError("capitalize() requires an ee.String instance");
