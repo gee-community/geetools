@@ -81,7 +81,8 @@ jobs:
         if: ${{ matrix.python-version == '3.13' }}
         with:
           name: coverage
-          path: coverage.xml
+          path: python/coverage.xml
+          if-no-files-found: error
 
   python-coverage:
     needs: [python-build]
