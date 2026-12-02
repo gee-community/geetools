@@ -66,17 +66,22 @@ tools. Python development tools include:
 -   `pre-commit <https://pre-commit.com>`__ for automatically enforcing code standards and quality checks before commits.
 -   `nox <https://nox.thea.codes/en/stable/>`__, for automating common development tasks.
 
-Lastly, activate the pre-commit hooks by running:
+The npm installation activates Husky, which owns Git's single hook entry point.
+To reactivate it manually, run:
 
 .. code-block:: console
 
-    pre-commit install
+    npm run prepare --prefix javascript
 
-This will install the necessary dependencies to run pre-commit every time you make a commit with Git.
+Husky runs Python pre-commit for staged Python changes and JavaScript checks
+for staged JavaScript changes. Mixed commits run both. Commitizen still checks
+commit messages through pre-commit. Do not run ``pre-commit install`` alongside
+Husky: both tools would compete for the same Git hook entry point.
 
-Run repository-wide hooks from the root with ``pre-commit run --all-files``.
-Both this command and ``nox -s lint`` from ``python`` require Node.js 24 and a
-completed ``npm ci --prefix javascript`` from the root, even for Python work.
+Run Python checks from the root with
+``pre-commit run --config python/.pre-commit-config.yaml --all-files`` or ``nox -s lint`` from
+``python``; these do not require Node.js. Run JavaScript checks with
+``npm run check --prefix javascript``. CI runs the two toolchains independently.
 
 Windows line endings
 ^^^^^^^^^^^^^^^^^^^^

@@ -52,16 +52,13 @@ methods. Documentation must describe parameters and return values where
 applicable, match parameter names, and use consistently ordered tags. TypeScript
 annotations carry parameter and return types; do not repeat them in JSDoc.
 
-Pre-commit runs both `npm run lint` and `npm run typecheck` when relevant files
-change. Node.js 24 and `npm ci --prefix javascript` from the repository root are
-prerequisites for repository-wide pre-commit and the Python nox lint session.
+Husky runs `npm run check` (lint and typecheck) for staged JavaScript changes.
+Install the development dependencies with Node.js 24 and `npm ci --prefix javascript`
+from the repository root; the `prepare` script activates Husky automatically.
+Python checks remain in pre-commit and do not require Node.js.
 Install Commitizen with `pip install commitizen` for releases.
-Prettier handles formatting separately.
-
-CI runs shared lint first, then independent Python and JavaScript checks. The
-JavaScript checks cover lint, typecheck, build, package validation, and
-`npm run test --if-present`. There is currently no JavaScript test script or test
-framework, so the optional test command skips the missing script.
+CI runs the JavaScript Husky check followed by a build, independently of Python.
+There is currently no JavaScript test script or test framework.
 
 ## Coordinated releases
 

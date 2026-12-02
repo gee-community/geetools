@@ -19,7 +19,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - uses: pre-commit/action@v3.0.1
+      - name: Install nox
+        run: pip install nox
+      - name: Lint Python
+        run: cd python && nox -s lint
 
   python-mypy:
     runs-on: ubuntu-latest
@@ -105,7 +108,7 @@ jobs:
       - name: Install JavaScript dependencies
         run: cd javascript && npm install
       - name: Lint JavaScript
-        run: cd javascript && npm run lint
+        run: sh javascript/.husky/pre-commit
 
   javascript-build:
     needs: [javascript-lint]

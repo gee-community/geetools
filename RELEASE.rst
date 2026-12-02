@@ -29,8 +29,8 @@ Python 3.10) and Node.js 24. From the repository root:
     pip install commitizen
     npm ci --prefix javascript
 
-Node.js and the JavaScript dependencies are also prerequisites for repository-wide
-pre-commit and the Python nox lint session.
+Node.js and the JavaScript dependencies are required for Husky's JavaScript
+checks. Python pre-commit and the Python nox lint session run independently.
 
 Publisher setup
 ---------------

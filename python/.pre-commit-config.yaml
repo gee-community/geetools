@@ -1,27 +1,11 @@
 default_install_hook_types: [pre-commit, commit-msg]
 
 repos:
-  - repo: local
-    hooks:
-      - id: typescript-lint
-        name: TypeScript lint and JSDoc
-        entry: npm --prefix javascript run lint
-        language: system
-        files: ^javascript/(src/.*\.ts|eslint\.config\.mjs|package(-lock)?\.json)$
-        pass_filenames: false
-        stages: [pre-commit]
-      - id: typescript-typecheck
-        name: TypeScript typecheck
-        entry: npm --prefix javascript run typecheck
-        language: system
-        files: ^javascript/(src/.*\.ts|tsconfig\.json|package(-lock)?\.json)$
-        pass_filenames: false
-        stages: [pre-commit]
-
   - repo: "https://github.com/psf/black"
     rev: "22.3.0"
     hooks:
       - id: black
+        files: ^python/
         stages: [pre-commit]
 
   - repo: "https://github.com/commitizen-tools/commitizen"
@@ -34,6 +18,7 @@ repos:
     rev: "v2.7.1"
     hooks:
       - id: prettier
+        files: ^python/
         stages: [pre-commit]
         exclude: tests\/test_.+\.
 
@@ -41,6 +26,7 @@ repos:
     rev: "v0.0.215"
     hooks:
       - id: ruff
+        files: ^python/
         stages: [pre-commit]
         args: [--fix]
 
@@ -50,4 +36,5 @@ repos:
     rev: "0.5.0"
     hooks:
       - id: nbstripout
+        files: ^python/
         stages: [pre-commit]
