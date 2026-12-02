@@ -129,16 +129,6 @@ testpaths = "tests"
 source = ["geetools"]
 branch = true
 
-[tool.commitizen]
-tag_format = "v$major.$minor.$patch$prerelease"
-update_changelog_on_bump = false
-version = "1.20.0"
-version_files = [
-    "pyproject.toml:version",
-    "geetools/__init__.py:__version__",
-    "docs/conf.py:release",
-]
-
 [tool.black]
 line-length = 110
 

@@ -11,18 +11,34 @@ The geetools JavaScript implementation extends the official
 `@google/earthengine` client with receiver-bound helpers under the `geetools`
 namespace. It works with the host application's Earth Engine client and does
 not fork that client or depend on the Earth Engine Code Editor. The Python
-package remains a separate implementation.
+package remains a separate implementation. Releases share a coordinated version,
+not API parity: the JavaScript API currently provides only `capitalize()`.
 
 ## Installation
 
-This proof of concept requires Node.js 22 or newer and the
-`@google/earthengine` client. To build it from this directory:
+The npm package is named `geetools` (formerly `geetools-javascript-poc`). Once
+published, install it alongside the host application's Earth Engine client:
+
+```sh
+npm install geetools @google/earthengine
+```
+
+The package requires Node.js 22 or newer. Use Node.js 24 for repository tooling
+and install dependencies from the repository root before running any checks:
+
+```sh
+npm ci --prefix javascript
+```
+
+To build and check it from this directory:
 
 ```sh
 npm ci
 npm run build
 npm run lint
 npm run typecheck
+npm run test --if-present
+npm pack --dry-run
 ```
 
 The TypeScript source compiles to CommonJS JavaScript and type declarations in
@@ -37,9 +53,47 @@ applicable, match parameter names, and use consistently ordered tags. TypeScript
 annotations carry parameter and return types; do not repeat them in JSDoc.
 
 Pre-commit runs both `npm run lint` and `npm run typecheck` when relevant files
-change. Run `npm ci` in this directory before using those hooks. Prettier handles
-formatting separately. The lint tooling requires Node.js 22.13 or newer on the
-22.x release line, or a supported newer LTS release.
+change. Node.js 24 and `npm ci --prefix javascript` from the repository root are
+prerequisites for repository-wide pre-commit and the Python nox lint session.
+Install Commitizen with `pip install commitizen` for releases.
+Prettier handles formatting separately.
+
+CI runs shared lint first, then independent Python and JavaScript checks. The
+JavaScript checks cover lint, typecheck, build, package validation, and
+`npm run test --if-present`. There is currently no JavaScript test script or test
+framework, so the optional test command skips the missing script.
+
+## Coordinated releases
+
+The root `.cz.yaml` owns the canonical version, currently `1.20.0`. Maintainers
+run `cz bump` only from the repository root. Commitizen updates `package.json`
+and the configured Python files directly, then creates the bump commit and tag.
+The lockfile is not part of the version bump. Do not version the npm package
+independently.
+
+Stable version numbers match Python. Python-style prereleases are not supported
+by this setup because npm requires a different spelling.
+Push both the bump commit and the exact existing Commitizen tag explicitly, then
+manually create a GitHub Release using that tag. Stable npm releases use
+`latest`; prereleases use `next`.
+
+The separate `release.yaml` workflow publishes Python to PyPI and JavaScript to
+npm independently. npm uses OIDC trusted publishing on a GitHub-hosted runner
+with Node.js 24 (trusted publishing requires Node.js >=22.14 and npm >=11.5.1).
+The package repository metadata and npm trusted publisher must identify
+`gee-community/geetools`, with trusted-publisher workflow filename `release.yaml`
+and direct package publish permission for the configuring maintainer.
+
+The initial npm lookup for `geetools` returned 404; this does not guarantee name
+availability or ownership. First publication may require a maintainer's
+interactive npm login and baseline publish before OIDC can be configured. After
+that bootstrap, use the next coordinated bump for automated publication to
+avoid publishing the baseline twice.
+
+Registries are not transactional. Retry only a failed publishing job, without
+another bump; a manual workflow retry requires the existing GitHub Release's
+tag as input. See the [release instructions](../RELEASE.rst) for the full
+maintainer checklist and publisher setup.
 
 ## Why use it?
 
@@ -49,7 +103,7 @@ computation server-side. For example, `capitalize()` returns a deferred
 
 ```javascript
 const ee = require("@google/earthengine");
-const { install } = require(".");
+const { install } = require("geetools");
 
 install(ee);
 

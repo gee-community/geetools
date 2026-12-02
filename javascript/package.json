@@ -1,6 +1,6 @@
 {
-  "name": "geetools-javascript-poc",
-  "version": "0.0.0",
+  "name": "geetools",
+  "version": "1.20.0",
   "description": "Receiver-bound geetools accessors for the Earth Engine JavaScript client",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

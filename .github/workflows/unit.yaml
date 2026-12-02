@@ -12,7 +12,7 @@ env:
   EARTHENGINE_PROJECT: ${{ secrets.EARTHENGINE_PROJECT }}
 
 jobs:
-  lint:
+  python-lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -21,7 +21,7 @@ jobs:
           python-version: "3.13"
       - uses: pre-commit/action@v3.0.1
 
-  mypy:
+  python-mypy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,8 +33,8 @@ jobs:
       - name: run mypy checks
         run: cd python && nox -s mypy
 
-  docs:
-    needs: [lint]
+  python-docs:
+    needs: [python-lint]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -47,8 +47,8 @@ jobs:
       - name: build static docs
         run: cd python && nox -s docs
 
-  build:
-    needs: [lint, mypy]
+  python-build:
+    needs: [python-lint, python-mypy]
     strategy:
       fail-fast: false
       matrix:
@@ -80,8 +80,8 @@ jobs:
           name: coverage
           path: coverage.xml
 
-  coverage:
-    needs: [build]
+  python-coverage:
+    needs: [python-build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -94,3 +94,28 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           verbose: true
           fail_ci_if_error: true
+
+  javascript-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Install JavaScript dependencies
+        run: cd javascript && npm install
+      - name: Lint JavaScript
+        run: cd javascript && npm run lint
+
+  javascript-build:
+    needs: [javascript-lint]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Install JavaScript dependencies
+        run: cd javascript && npm install
+      - name: Build JavaScript
+        run: cd javascript && npm run build
