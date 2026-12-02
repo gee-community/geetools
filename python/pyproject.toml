@@ -1,0 +1,140 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "geetools"
+version = "1.20.0"
+description = "A collection of tools to work with Google Earth Engine Python API"
+keywords = [
+  "python",
+  "geospatial",
+  "remote-sensing",
+  "google-earth-engine",
+  "earthengine",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Build Tools",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "earthengine-api>=1.6.12", # _state module
+    "requests",
+    "pandas",
+    "geopandas",
+    "pyproj>=3.1", # include the requires python
+    "deprecated",
+    "xee>=0.1.0", # xee change API prototype for geometry setting
+    "yamlable",
+    "matplotlib",
+    "anyascii",
+]
+
+[[project.authors]]
+name = "Rodrigo E. Principe"
+email = "fitoprincipe82@gmail.com"
+
+[project.license]
+text = "MIT"
+
+[project.readme]
+file = "README.rst"
+content-type = "text/x-rst"
+
+[project.urls]
+Homepage = "https://github.com/gee-community/geetools"
+
+[project.optional-dependencies]
+"dev" = [
+    "pre-commit",
+    "nox",
+    "commitizen"
+]
+"test" = [
+    "pytest<9.2.0", # https://github.com/jllorencetti/pytest-deadfixtures/issues/62
+    "pytest-cov",
+    "pytest-deadfixtures",
+    "httplib2",
+    "pytest-regressions",
+    "Pillow",
+    "pytest-gee>=0.6.0", # get the serialized regressions
+    "jsonschema",
+]
+doc = [
+  "sphinx>=6.2.1",
+  "pydata-sphinx-theme",
+  "sphinx-copybutton",
+  "sphinx-design",
+  "sphinx-autoapi",
+  "ipykernel",
+  "httplib2",
+  "jupyter-sphinx",
+  "myst-nb",
+  "pytest-gee>=0.3.7", # avoid issue with rdt env variables
+  "sphinx-icon",
+  "sphinx-last-updated-by-git",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["geetools"]
+
+[tool.hatch.envs.default]
+dependencies = [
+  "pre-commit",
+  "commitizen",
+  "nox"
+]
+post-install-commands = ["pre-commit install"]
+
+[tool.licensecheck]
+using = "PEP631:test;dev;doc"
+
+[tool.ruff]
+ignore-init-module-imports = true
+fix = true
+select = ["E", "F", "W", "I", "D", "RUF"]
+extend-exclude = ["geetools/__init__.py"]
+force-exclude = true # to make sure exclude is respected when used via pre-commit
+ignore = [
+  "E501",  # line too long | Black take care of it
+  "D213",  # Multi-line docstring | We use D212
+  "E741",  # Ambiguous variable name: `l` | TODO
+]
+
+[tool.ruff.flake8-quotes]
+docstring-quotes = "double"
+
+[tool.ruff.pydocstyle]
+convention = "google"
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = [
+  "F401", # Ignore unused imports
+  "F403", # Ignore 'from module import *'
+  "I001", # Ignore import order issues in __init__.py
+]
+"tests/*" = ["D102"] # Missing docstring in public method | this is test who cares
+
+[tool.pytest.ini_options]
+testpaths = "tests"
+
+[tool.coverage.run]
+source = ["geetools"]
+branch = true
+
+[tool.black]
+line-length = 110
+
+[tool.mypy]
+scripts_are_modules = true
+ignore_missing_imports = true
+install_types = true
+non_interactive = true
+warn_redundant_casts = true
