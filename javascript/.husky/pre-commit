@@ -1,0 +1,13 @@
+if [ "${CI:-}" = "true" ]; then
+  cd javascript
+  npm run check
+else
+  changed_files=$(git diff --cached --name-only)
+  if printf '%s\n' "$changed_files" | grep -q '^python/'; then
+    pre-commit run --config python/.pre-commit-config.yaml --hook-stage pre-commit || exit $?
+  fi
+  if printf '%s\n' "$changed_files" | grep -q '^javascript/'; then
+    cd javascript
+    npm run check
+  fi
+fi

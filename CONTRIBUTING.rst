@@ -4,7 +4,7 @@ Contribute
 Thank you for your help improving **geetools**!
 
 **geetools** uses `nox <https://nox.thea.codes/en/stable/>`__ to automate several development-related tasks.
-Currently, the project uses four automation processes (called sessions) in ``noxfile.py``:
+Python automation lives in ``python/noxfile.py``. The main development sessions are:
 
 -   ``mypy``: to perform a mypy check on the lib;
 -   ``test``: to run the test with pytest;
@@ -13,11 +13,12 @@ Currently, the project uses four automation processes (called sessions) in ``nox
 
 Every nox session is run in its own virtual environment, and the dependencies are installed automatically.
 
-To run a specific nox automation process, use the following command:
+Run Python nox sessions from the ``python`` directory:
 
 .. code-block:: console
 
-   nox -s <session name>
+    cd python
+    nox -s <session name>
 
 For example: ``nox -s test`` or ``nox -s docs``.
 
@@ -48,23 +49,39 @@ Then, clone the repository locally so that you have a local copy to work on:
    git clone https://github.com/<YOUR USERNAME>/geetools
    cd geetools
 
-Then install the development version of the extension:
+From the repository root, install the development version of the Python library
+and the shared tooling dependencies. Repository-wide lint and release tooling
+require Python 3.11 or newer; the Python library still supports Python 3.10.
+Use Node.js 24 for the JavaScript tooling:
 
 .. code-block:: console
 
-   pip install -e .[dev]
+    pip install -e "./python[dev]"
+    pip install commitizen
+    npm ci --prefix javascript
 
-This will install the **geetools** library, together with two additional tools:
+This installs **geetools**, the JavaScript development dependencies, and shared
+tools. Python development tools include:
+
 -   `pre-commit <https://pre-commit.com>`__ for automatically enforcing code standards and quality checks before commits.
 -   `nox <https://nox.thea.codes/en/stable/>`__, for automating common development tasks.
 
-Lastly, activate the pre-commit hooks by running:
+The npm installation activates Husky, which owns Git's single hook entry point.
+To reactivate it manually, run:
 
 .. code-block:: console
 
-    pre-commit install
+    npm run prepare --prefix javascript
 
-This will install the necessary dependencies to run pre-commit every time you make a commit with Git.
+Husky runs Python pre-commit for staged Python changes and JavaScript checks
+for staged JavaScript changes. Mixed commits run both. Commitizen still checks
+commit messages through pre-commit. Do not run ``pre-commit install`` alongside
+Husky: both tools would compete for the same Git hook entry point.
+
+Run Python checks from the root with
+``pre-commit run --config python/.pre-commit-config.yaml --all-files`` or ``nox -s lint`` from
+``python``; these do not require Node.js. Run JavaScript checks with
+``npm run check --prefix javascript``. CI runs the two toolchains independently.
 
 Windows line endings
 ^^^^^^^^^^^^^^^^^^^^
@@ -122,13 +139,35 @@ The key should have the following format and is generated from the `GCP console 
 Contribute to the codebase
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Any larger updates to the codebase should include tests and documentation. The tests are located in the ``tests`` folder, and the documentation is located in the ``docs`` folder.
+Any larger updates to the codebase should include appropriate checks and
+documentation. Python tests are located in ``python/tests``, and the Sphinx
+documentation is located in ``python/docs``. Run the following from ``python``:
 
 To run the tests locally, use the following command:
 
 .. code-block:: console
 
     nox -s test
+
+JavaScript checks can be run from the repository root:
+
+.. code-block:: console
+
+    npm run lint --prefix javascript
+    npm run typecheck --prefix javascript
+    npm run build --prefix javascript
+    npm run test --if-present --prefix javascript
+    npm pack --dry-run --prefix javascript
+
+There is currently no JavaScript test script or test framework; the optional
+test command skips that missing script. The JavaScript API currently provides
+only ``ee.String.geetools.capitalize()``. Coordinated versions do not imply API
+parity with Python.
+
+CI runs shared lint first, then independent Python checks (the test matrix,
+mypy, documentation, and coverage) and JavaScript checks (lint, typecheck,
+build, optional tests, and package validation). Publishing is handled separately
+by the release workflow.
 
 See :ref:`below <contributing-docs>` for more information on how to update the documentation.
 
@@ -139,7 +178,7 @@ Contribute to the docs
 
 The documentation is built using `Sphinx <https://www.sphinx-doc.org/en/master/>`__ and deployed to `Read the Docs <https://readthedocs.org/>`__.
 
-To build the documentation locally, use the following command:
+To build the documentation locally, run the following from ``python``:
 
 .. code-block:: console
 
@@ -155,5 +194,10 @@ Release new version
     Only maintainers can release new versions of **geetools**.
 
 To release a new version, open an issue with the new version number e.g. ``RLS: 1.0.0``. copy/paste the instructions from the `release instructions <https://github.com/gee-community/geetools/blob/main/RELEASE.rst>`__ and follow the presented workflow.
+
+The root ``.cz.yaml`` owns the canonical version. Always run ``cz bump`` from
+the repository root to coordinate Python and npm versions; do not version the
+packages independently. See the release instructions for publication setup,
+prereleases, and retries.
 
 Once you are done you can close the issue and celebrate!
