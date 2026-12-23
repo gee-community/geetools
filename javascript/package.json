@@ -2,6 +2,10 @@
   "name": "geetools",
   "version": "1.20.0",
   "description": "Receiver-bound geetools accessors for the Earth Engine JavaScript client",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gee-community/geetools.git"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
