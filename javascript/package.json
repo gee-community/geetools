@@ -1,5 +1,5 @@
 {
-  "name": "geetools",
+  "name": "@gee-community/geetools",
   "version": "1.20.0",
   "description": "Receiver-bound geetools accessors for the Earth Engine JavaScript client",
   "repository": {
