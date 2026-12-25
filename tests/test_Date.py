@@ -116,6 +116,7 @@ class TestNow:
         monkeypatch.setattr("geetools.ee_date.datetime", FixedDateTime)
         date = ee.Date.geetools.now()
         assert date.millis().getInfo() == 1577836800000
+
     def test_now_accepts_custom_timezone(self, monkeypatch):
         from datetime import timedelta, timezone
 
