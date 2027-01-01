@@ -1,0 +1,9 @@
+commitizen:
+  tag_format: v$major.$minor.$patch$prerelease
+  update_changelog_on_bump: false
+  version: 1.20.0
+  version_files:
+    - javascript/package.json:version
+    - python/pyproject.toml:version
+    - python/geetools/__init__.py:__version__
+    - python/docs/conf.py:release

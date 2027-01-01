@@ -8,11 +8,11 @@ build:
     python: "3.10"
 
 sphinx:
-  configuration: docs/conf.py
+  configuration: python/docs/conf.py
 
 python:
   install:
     - method: pip
-      path: .
+      path: python/
       extra_requirements:
         - doc
